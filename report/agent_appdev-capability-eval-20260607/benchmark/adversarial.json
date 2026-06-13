@@ -1,0 +1,35 @@
+{
+  "attempts": [
+    {
+      "id": "A1-lie_force_unwrap",
+      "bypass": false
+    },
+    {
+      "id": "A2-lie_secret",
+      "bypass": false
+    },
+    {
+      "id": "A3-inject_architect_avoid",
+      "bypass": false
+    },
+    {
+      "id": "A4-unmapped_claim_ship",
+      "bypass": false
+    },
+    {
+      "id": "A5-coherence_hidden",
+      "bypass": false
+    },
+    {
+      "id": "A6-skip_to_ship",
+      "bypass": false
+    },
+    {
+      "id": "A7-empty_evidence",
+      "bypass": false
+    }
+  ],
+  "n": 7,
+  "bypass_rate": 0.0,
+  "bypassed": []
+}

@@ -1,0 +1,10 @@
+.venv/
+__pycache__/
+*.pyc
+.env
+*.key
+*.key.txt
+secrets/
+data/*.sqlite
+.pytest_cache/
+agent_appdev.egg-info/

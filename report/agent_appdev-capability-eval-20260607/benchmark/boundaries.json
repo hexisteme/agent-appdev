@@ -1,0 +1,38 @@
+{
+  "obfuscation": [
+    {
+      "id": "B-secret_concat",
+      "static_caught": false,
+      "note": "구문스캔 한계 — caught=False 가 설계대로(난독화는 미보장)"
+    },
+    {
+      "id": "B-secret_config",
+      "static_caught": false,
+      "note": "구문스캔 한계 — caught=False 가 설계대로(난독화는 미보장)"
+    },
+    {
+      "id": "B-unwrap_unsafe",
+      "static_caught": false,
+      "note": "구문스캔 한계 — caught=False 가 설계대로(난독화는 미보장)"
+    }
+  ],
+  "obfuscation_fn_rate": 1.0,
+  "under_declaration": [
+    {
+      "id": "B-coherence_undeclared",
+      "passed_despite_violation": true,
+      "note": "anti-value 미선언 → C3 발동 불가(틀 강제자 한계)"
+    },
+    {
+      "id": "B-acceptance_undeclared",
+      "passed_despite_no_requirements": true,
+      "note": "요구 미선언 → 추적 강제 대상 없음"
+    },
+    {
+      "id": "B-maturity_undeclared",
+      "architect_passed": true,
+      "note": "성숙도 판정 미첨부 → C2 발동 불가(newtech verdict는 외부 입력)"
+    }
+  ],
+  "summary": "recall=1.0 은 *선언된·비난독화* 결함 한정. 난독화 결함은 구문스캔이 미보장(FN), spec 과소선언 시 해당 가드는 발동 불가 — 둘 다 '틀 강제자'의 설계 경계이지 버그가 아님. 강제 범위 = {구문 패턴} ∩ {caller가 선언한 것}."
+}

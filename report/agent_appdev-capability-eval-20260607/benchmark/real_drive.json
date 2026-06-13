@@ -1,0 +1,18 @@
+{
+  "toolchain": "/usr/bin/swiftc",
+  "clean_typecheck": {
+    "status": "ok",
+    "ok": true,
+    "reason": "swiftc -typecheck passed"
+  },
+  "type_error_typecheck": {
+    "status": "failed",
+    "ok": false,
+    "errors": [
+      "/Volumes/EXT_SSD/bot/agent_appdev/.replay_tmp/typecheck_w_7ac1qg/Bad.swift:1:14: error: cannot convert value of type 'String' to specified type 'Int'"
+    ]
+  },
+  "static_scan_on_type_error": [],
+  "replay_marginal_value": true,
+  "coverage_gap": "SwiftUI/SwiftData 타입검사는 SDK 배선 필요 — Foundation-only로 한정 측정"
+}
