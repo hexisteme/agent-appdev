@@ -1,53 +1,79 @@
-# agent_appdev
+> 🌐 **English** · [한국어](README.ko.md)
 
-구조적·체계적 앱개발 오케스트레이터. 앱개발을 *무작정 모래성 쌓기*가 아니라 **앞 단계 검증
-없이는 다음 단계 진입이 타입으로 차단되는** 게이트 파이프라인 위에서 진행한다. `agent_money` /
-`agent_realestate` 와 동일 철학, `/Volumes/EXT_SSD/bot/.orchestra` 버스의 워커.
+# agent_appdev — deterministic gate-pipeline orchestrator for app development
 
-## 핵심 아이디어 — 모래성 방지 = 게이트
+**Build apps on a pipeline, not a sandcastle.** `agent_appdev` is a deterministic
+orchestrator that drives app development through **seven gates where each step is
+*type-blocked* from advancing until the previous one is verified with evidence.**
+No grounding → no code. No evidence → no pass. No contract → no integration.
 
-backtest-first 정신의 일반화. 7 게이트, 각 게이트는 *관찰 가능한 통과 조건*(증거)을 가지며
-실패 시 다음 게이트가 잠긴다.
+It generalizes the *backtest-first* principle to all of app development: every gate
+has an *observable pass condition*, and a failure locks the next gate.
+
+## Why gates? (anti-sandcastle)
+
+Most AI codegen stacks let you pour code on top of unverified assumptions — a
+sandcastle. `agent_appdev` makes that structurally impossible: the guardrails are
+enforced by the type system, not by convention.
 
 ```
-G0 BRIEF     intel(기존물)+narrative(가치·유니버스) 흡수 → 1페이지 spec  (둘 다 없으면 진입 거부)
-G1 ARCHITECT council + vibe-to-ship 5게이트로 스택 결정 → ADR 영속
-G2 DATA      모델·스키마·마이그레이션 → 스키마 테스트
-G3 CONTRACT  API 계약(타입·에러) → 계약 테스트
-G4 BUILD     backend/frontend/server 병렬 구현 → 단위테스트 그린 + 금지패턴 정적검사
-G5 INTEGRATE 통합 + e2e → 계약 위반 시 통합 차단
-G6 SHIP-GATE vibe-to-ship 7 품질바(첫진입·에러·빈상태·로딩·접근성·폴리시·reference)
+G0 BRIEF      absorb intel (prior art) + narrative (value/world) → 1-page spec   (refused if either is empty)
+G1 ARCHITECT  council + 5-gate curated-modernity filter → persisted ADR
+G2 DATA       models · schema · migrations → schema tests
+G3 CONTRACT   API contract (types · errors) → contract tests
+G4 BUILD      backend / frontend / server in parallel → unit tests green + forbidden-pattern static checks
+G5 INTEGRATE  integration + e2e → integration blocked on any contract violation
+G6 SHIP-GATE  7 quality bars (first-entry · error · empty · loading · a11y · polish · reference)
 ```
 
-## 가드레일은 타입으로 강제 (`domain.py`)
+## Guardrails enforced by types (`domain.py`)
 
-- **선행 의존**: `BuildSpec` 는 빈 `intel_ref`/`narrative_ref` 로 생성 불가 → 근거 없는 코딩 차단.
-- **게이트 순서**: `GatePipeline` 는 앞 게이트 `passed` 아니면 다음 게이트 실행 거부.
-- **증거**: `GateResult.passed=True` 는 빈 `evidence` 로 생성 불가 → 검증 없는 통과 차단.
-- **금지패턴**: 강제언래핑 `!`, 메인스레드 외 UI, 디버그 `print`, 시크릿 하드코딩을
-  `static_checks` 가 정적 검출 → 코드 게이트를 자동 강등.
+- **Prerequisite dependency** — `BuildSpec` cannot be constructed with an empty
+  `intel_ref` / `narrative_ref` → groundless coding is blocked.
+- **Gate ordering** — `GatePipeline` refuses to run a gate unless the prior gate
+  `passed`.
+- **Evidence required** — a `GateResult.passed=True` cannot be constructed with empty
+  `evidence` → a pass without verification is impossible.
+- **Forbidden patterns** — force-unwrap `!`, off-main-thread UI, debug `print`, and
+  hardcoded secrets are detected statically by `static_checks` and auto-demote the
+  code gate.
 
-## 6 서브에이전트 (5 코어 책임 분리 + G3 계약 + 횡단 security)
+## Six subagents (5 core responsibilities + cross-cutting security)
 
-| 서브에이전트 | 책임 | 게이트 체크리스트 핵심 |
+| Subagent | Responsibility | Gate checklist core |
 |---|---|---|
-| **data** | 모델·스키마·마이그레이션 | 관계 누락 0, 마이그레이션 가역, 트랜잭션 손실 0 |
-| **backend** | 도메인 로직·API 구현 | 외부호출 try/except, 입력검증, 결정론, 강제언래핑 0 |
-| **frontend** | UI·상태·인터랙션 | 4상태(첫진입/에러/빈/로딩), 접근성, 메인스레드 UI |
-| **server** | 인프라·배포·시크릿 | 시크릿 env만, 헬스체크, 롤백, .env chmod600 |
-| **test** | 단위·통합·e2e | 게이트별 그린 강제, 회귀 fixture, TDD red-first |
-| **security** (횡단) | 시크릿·프라이버시·정책 audit | 시크릿 정적스캔 0, Required Reasons 1:1, PrivacyManifest, ASCJwt exp≤1200s |
+| **data** | models · schema · migrations | 0 missing relations, reversible migrations, 0 transaction loss |
+| **backend** | domain logic · API impl | external calls in try/except, input validation, determinism, 0 force-unwrap |
+| **frontend** | UI · state · interaction | 4 states (first/error/empty/loading), accessibility, main-thread UI |
+| **server** | infra · deploy · secrets | secrets in env only, healthcheck, rollback, .env chmod 600 |
+| **test** | unit · integration · e2e | per-gate green enforced, regression fixtures, TDD red-first |
+| **security** (cross-cutting) | secret · privacy · policy audit | 0 secret static-scan hits, Required Reasons 1:1, PrivacyManifest |
 
-서브에이전트 간 계약 = G3 API 타입. 한 쪽 변경이 계약 위반이면 **통합 차단**
-(`detect_contract_violations` / `check_contract_compatibility`). 역할 프롬프트는 `subagents/`.
+Subagent boundaries *are* the G3 API contract. A change on one side that violates the
+contract **blocks integration** (`detect_contract_violations` /
+`check_contract_compatibility`).
 
-## 빠른 시작
+## Quick start
 
 ```bash
 uv venv --python 3.12 .venv
 uv pip install --python .venv/bin/python -e ".[dev]"
 .venv/bin/pytest -q
-.venv/bin/agent-appdev plan "가계부 앱" --intel results/i.json --narrative results/n.json
+
+# G0~G1: spec + ADR
+.venv/bin/agent-appdev plan "expense app" --intel results/i.json --narrative results/n.json
+
+# two-phase build: lock the G3 contract, then fan out
+.venv/bin/agent-appdev contract-lock "expense app" --intel i.json --narrative n.json \
+  && .venv/bin/agent-appdev build "expense app" --intel i.json --narrative n.json --gates build,integrate,ship
+
+# close the learning loop after a build
+.venv/bin/agent-appdev outcome --build <id> --score <0..1>
 ```
 
-자세한 사용법은 `USAGE.md`. 의존성 0 (stdlib 전용 — 결정론 핵심로직).
+Full reference: [USAGE.md](USAGE.md). **Zero dependencies** (stdlib only — the
+deterministic core logic carries no third-party surface).
+
+## License
+
+See repository for license details.

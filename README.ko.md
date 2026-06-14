@@ -1,3 +1,5 @@
+> 🌐 **한국어** · [English](README.md)
+
 # agent_appdev
 
 구조적·체계적 앱개발 오케스트레이터. 앱개발을 *무작정 모래성 쌓기*가 아니라 **앞 단계 검증
@@ -27,7 +29,7 @@ G6 SHIP-GATE vibe-to-ship 7 품질바(첫진입·에러·빈상태·로딩·접�
 - **금지패턴**: 강제언래핑 `!`, 메인스레드 외 UI, 디버그 `print`, 시크릿 하드코딩을
   `static_checks` 가 정적 검출 → 코드 게이트를 자동 강등.
 
-## 5 서브에이전트 (책임 분리 + G3 계약)
+## 6 서브에이전트 (5 코어 책임 분리 + G3 계약 + 횡단 security)
 
 | 서브에이전트 | 책임 | 게이트 체크리스트 핵심 |
 |---|---|---|
@@ -36,6 +38,7 @@ G6 SHIP-GATE vibe-to-ship 7 품질바(첫진입·에러·빈상태·로딩·접�
 | **frontend** | UI·상태·인터랙션 | 4상태(첫진입/에러/빈/로딩), 접근성, 메인스레드 UI |
 | **server** | 인프라·배포·시크릿 | 시크릿 env만, 헬스체크, 롤백, .env chmod600 |
 | **test** | 단위·통합·e2e | 게이트별 그린 강제, 회귀 fixture, TDD red-first |
+| **security** (횡단) | 시크릿·프라이버시·정책 audit | 시크릿 정적스캔 0, Required Reasons 1:1, PrivacyManifest, ASCJwt exp≤1200s |
 
 서브에이전트 간 계약 = G3 API 타입. 한 쪽 변경이 계약 위반이면 **통합 차단**
 (`detect_contract_violations` / `check_contract_compatibility`). 역할 프롬프트는 `subagents/`.
@@ -49,4 +52,4 @@ uv pip install --python .venv/bin/python -e ".[dev]"
 .venv/bin/agent-appdev plan "가계부 앱" --intel results/i.json --narrative results/n.json
 ```
 
-자세한 사용법은 `USAGE.md`. 의존성 0 (stdlib 전용 — 결정론 핵심로직).
+자세한 사용법은 [USAGE.md](USAGE.md). 의존성 0 (stdlib 전용 — 결정론 핵심로직).

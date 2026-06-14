@@ -8,3 +8,8 @@ secrets/
 data/*.sqlite
 .pytest_cache/
 agent_appdev.egg-info/
+
+# 내부 전략 문서 — public 비공개 (2026-06-14, 공개범위 결정)
+AGENTS.md
+IDENTITY.md
+report/
